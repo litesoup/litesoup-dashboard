@@ -1,0 +1,24 @@
+services:
+  dashboard:
+    build: .
+    ports:
+      - "3000:3000"
+    volumes:
+      - db-data:/var/lib/litesoup-dashboard
+    environment:
+      JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET in your environment or .env file}
+      DB_PATH: /var/lib/litesoup-dashboard/db.sqlite
+      PORT: "3000"
+      SEED_ADMIN_EMAIL: ${SEED_ADMIN_EMAIL:-admin@example.com}
+      SEED_ADMIN_PASSWORD: ${SEED_ADMIN_PASSWORD:-}
+    entrypoint: >
+      sh -c "
+        if [ ! -f /var/lib/litesoup-dashboard/db.sqlite ]; then
+          echo 'Seeding database...' &&
+          bun run src/seed.ts;
+        fi &&
+        exec bun run src/index.ts
+      "
+
+volumes:
+  db-data:

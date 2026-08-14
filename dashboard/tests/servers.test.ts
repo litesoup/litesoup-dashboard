@@ -4,7 +4,7 @@ import { createApp } from "../src/app";
 async function authedApp() {
   const db = createTestDb();
   await seedAdmin(db, "admin@test.com", "pass");
-  const app = createApp(db);
+  const app = createApp(db, "test-secret");
   const cookie = await loginCookie(app, "admin@test.com", "pass");
   return { app, db, cookie };
 }
@@ -22,7 +22,7 @@ describe("GET /api/servers", () => {
 
   it("returns 401 without auth", async () => {
     const db = createTestDb();
-    const app = createApp(db);
+    const app = createApp(db, "test-secret");
     const res = await app.request("/api/servers");
     expect(res.status).toBe(401);
   });

@@ -14,7 +14,7 @@ describe("GET /api/setup", () => {
       [tokenId, token, now + 15 * 60 * 1000, now],
     );
 
-    const app = createApp(db);
+    const app = createApp(db, "test-secret");
     const res = await app.request(`/api/setup?token=${token}`);
 
     expect(res.status).toBe(200);

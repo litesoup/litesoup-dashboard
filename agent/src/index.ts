@@ -8,6 +8,14 @@ import { scanAllSites } from "./wp";
 import { writeCache, cacheAge } from "./cache";
 
 const PORT = parseInt(process.env.AGENT_PORT ?? "7777", 10);
+// Bind to loopback only. The agent runs as root and /exec can run privileged
+// litesoup commands; it must never be exposed on a public interface. The
+// dashboard reaches it via an SSH tunnel to 127.0.0.1. Override deliberately
+// (e.g. AGENT_HOST=0.0.0.0) only if you understand the exposure.
+const HOST = process.env.AGENT_HOST ?? "127.0.0.1";
+// Optional shared-secret auth for /exec (defense-in-depth on top of loopback
+// binding). When AGENT_TOKEN is set, /exec requires `Authorization: Bearer <token>`.
+const AGENT_TOKEN = process.env.AGENT_TOKEN ?? "";
 const CACHE_MAX_AGE_MS = 12 * 60 * 60 * 1000; // 12 hours
 
 const app = new Hono();
@@ -28,7 +36,16 @@ app.get("/sites", sitesHandler);
 app.post("/sites/wp-scan", wpScanHandler);
 
 // Exec — SSE stream for litesoup CLI commands
-app.post("/exec", execHandler);
+app.post("/exec", async (c, next) => {
+  if (AGENT_TOKEN) {
+    const auth = c.req.header("Authorization") ?? "";
+    const token = auth.startsWith("Bearer ") ? auth.slice(7) : "";
+    if (token !== AGENT_TOKEN) {
+      return c.json({ error: "unauthorized" }, 401);
+    }
+  }
+  await next();
+}, execHandler);
 
 /**
  * Refreshes the WP cache by scanning all discovered sites.
@@ -64,8 +81,12 @@ setInterval(() => {
 }, CACHE_MAX_AGE_MS);
 
 Bun.serve({
+  hostname: HOST,
   port: PORT,
   fetch: app.fetch,
 });
 
-console.log(`[agent] litesoup-agent listening on port ${PORT}`);
+console.log(
+  `[agent] litesoup-agent listening on ${HOST}:${PORT}` +
+    (AGENT_TOKEN ? " (auth enabled)" : " (no AGENT_TOKEN set — loopback only)"),
+);

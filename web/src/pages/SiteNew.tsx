@@ -24,6 +24,7 @@ export default function SiteNew() {
   const exec = useExecStream();
 
   const [form, setForm] = useState({
+    name: "",
     domain: "",
     php_version: "8.2",
     tier: "small",
@@ -52,6 +53,23 @@ export default function SiteNew() {
       <Card>
         <CardContent className="pt-6">
           <form onSubmit={handleSubmit} className="space-y-4">
+            <div className="space-y-1">
+              <Label htmlFor="name">
+                Name{" "}
+                <span className="text-muted-foreground text-xs">
+                  (app slug — defaults to domain)
+                </span>
+              </Label>
+              <Input
+                id="name"
+                value={form.name}
+                onChange={(e) =>
+                  setForm((p) => ({ ...p, name: e.target.value }))
+                }
+                placeholder="myapp"
+              />
+            </div>
+
             <div className="space-y-1">
               <Label htmlFor="domain">Domain</Label>
               <Input

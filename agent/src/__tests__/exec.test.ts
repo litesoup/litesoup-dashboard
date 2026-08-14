@@ -9,7 +9,13 @@ function mockContext(body: unknown) {
     body: JSON.stringify(body),
   });
   // Hono context wrapping
-  const c = { req } as any;
+  const c = {
+    req,
+    json: (obj: unknown, status = 200) =>
+      new Response(JSON.stringify(obj), { status }),
+    newResponse: (body: BodyInit | null, init?: ResponseInit) =>
+      new Response(body, init),
+  } as any;
   return c;
 }
 
@@ -40,6 +46,38 @@ describe("execHandler command allowlist", () => {
     expect(res.status).toBe(422);
     const body = await res.json();
     expect(body.error).toContain("domain");
+  });
+
+  it("site.create accepts required params without name (defaults name to domain)", async () => {
+    const c = mockContext({
+      command: "site.create",
+      params: {
+        domain: "example.com",
+        php_version: "8.3",
+        tier: "medium",
+        tls: "letsencrypt",
+        email: "admin@example.com",
+      },
+    });
+    const res = await execHandler(c);
+    // Validation passes (name is optional and defaulted); the handler proceeds
+    // to stream the exec rather than rejecting with 422.
+    expect(res.status).toBe(200);
+  });
+
+  it("site.create accepts an explicit name", async () => {
+    const c = mockContext({
+      command: "site.create",
+      params: {
+        name: "myapp",
+        domain: "example.com",
+        php_version: "8.3",
+        tier: "medium",
+        tls: "none",
+      },
+    });
+    const res = await execHandler(c);
+    expect(res.status).toBe(200);
   });
 
   it("accepts known commands: site.create", () => {

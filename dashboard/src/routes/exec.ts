@@ -113,7 +113,9 @@ export function execRoutes(db: Database) {
     const server = getServer(c.req.param("id"));
     if (!server) return c.json({ error: "not found" }, 404);
 
-    const body = await c.req.json<Record<string, string>>().catch(() => ({}));
+    const body = (await c.req
+      .json<Record<string, string>>()
+      .catch(() => ({}))) as Record<string, string>;
     if (!body.domain || !body.php_version || !body.tier || !body.tls_mode) {
       return c.json(
         { error: "domain, php_version, tier, tls_mode are required" },
@@ -128,6 +130,9 @@ export function execRoutes(db: Database) {
     const git_branch = body.git_branch?.trim() || null;
 
     const params: Record<string, string> = {
+      // --name is required by litesoup site-create (decoupled from --domain).
+      // Default to the domain to preserve the legacy directory layout.
+      name: body.name?.trim() || body.domain,
       domain: body.domain,
       php_version: body.php_version,
       tier: body.tier,

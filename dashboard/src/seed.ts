@@ -1,14 +1,24 @@
 import { openDb } from "./db";
 import { hashPassword } from "./auth";
 import { ulid } from "ulid";
+import { randomBytes } from "node:crypto";
 
 const DB_PATH = process.env.DB_PATH ?? "/var/lib/litesoup-dashboard/db.sqlite";
 const db = openDb(DB_PATH);
 
-// Admin
-const adminHash = await hashPassword("admin123");
+// Admin — credentials come from env (SEED_ADMIN_EMAIL / SEED_ADMIN_PASSWORD).
+// If no password is supplied, generate a strong random one and print it once so
+// the operator can capture it. Never ship a known default credential.
+const adminEmail = process.env.SEED_ADMIN_EMAIL ?? "admin@example.com";
+let adminPassword = process.env.SEED_ADMIN_PASSWORD ?? "";
+if (!adminPassword) {
+  adminPassword = randomBytes(24).toString("base64url");
+  console.log(`[seed] Generated initial admin password for ${adminEmail}`);
+  console.log(`[seed] >>> ${adminPassword} <<< (save this now — not shown again)`);
+}
+const adminHash = await hashPassword(adminPassword);
 db.run("INSERT OR REPLACE INTO admin (email, password) VALUES (?, ?)", [
-  "admin@example.com",
+  adminEmail,
   adminHash,
 ]);
 
@@ -366,4 +376,4 @@ for (const k of sshKeys) {
 console.log(
   `Seeded: ${servers.length} servers, ${sites.length + 1} sites, ${logs.length} activity logs, ${tiers.length} pool tiers, ${sshKeys.length} ssh keys`,
 );
-console.log("Login: admin@example.com / admin123");
+console.log(`Admin login: ${adminEmail} (password from SEED_ADMIN_PASSWORD or printed above)`);

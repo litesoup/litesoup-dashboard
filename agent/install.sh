@@ -94,6 +94,13 @@ if [[ -n "$TARGET" ]]; then
     mkdir -p "$CACHE_DIR"
     chmod 700 "$CACHE_DIR"
 
+    # Create optional agent auth env file (generates a random token once)
+    mkdir -p /etc/litesoup
+    if [ ! -f /etc/litesoup/agent.env ]; then
+      umask 077
+      printf 'AGENT_TOKEN=%s\n' "$(openssl rand -hex 32 2>/dev/null || head -c32 /dev/urandom | od -An -tx1 | tr -d ' \n')" > /etc/litesoup/agent.env
+    fi
+
     # Install systemd service
     cp "${INSTALL_PATH}/litesoup-agent.service" "/etc/systemd/system/${SERVICE_NAME}.service"
     systemctl daemon-reload
@@ -140,6 +147,12 @@ run bun install --production --cwd "${INSTALL_PATH}"
 # Create cache directory
 run mkdir -p "$CACHE_DIR"
 run chmod 700 "$CACHE_DIR"
+
+# Create optional agent auth env file (generates a random token once)
+run mkdir -p /etc/litesoup
+if [[ ! -f /etc/litesoup/agent.env ]]; then
+  run bash -c 'umask 077; printf "AGENT_TOKEN=%s\n" "$(openssl rand -hex 32 2>/dev/null || head -c32 /dev/urandom | od -An -tx1 | tr -d " \n")" > /etc/litesoup/agent.env'
+fi
 
 # Install and enable systemd service
 run cp "${SERVICE_FILE}" "/etc/systemd/system/${SERVICE_NAME}.service"

@@ -13,7 +13,7 @@ import {
 describe("GET /health", () => {
   it("returns 200 ok", async () => {
     const db = createTestDb();
-    const app = createApp(db);
+    const app = createApp(db, "test-secret");
     const res = await app.request("/health");
     expect(res.status).toBe(200);
     const body = await res.json();
@@ -116,14 +116,14 @@ describe("signJwt / verifyJwt", () => {
 describe("authMiddleware", () => {
   it("returns 401 when JWT cookie is absent", async () => {
     const db = createTestDb();
-    const app = createApp(db);
+    const app = createApp(db, "test-secret");
     const res = await app.request("/api/servers");
     expect(res.status).toBe(401);
   });
 
   it("returns 401 when JWT is tampered", async () => {
     const db = createTestDb();
-    const app = createApp(db);
+    const app = createApp(db, "test-secret");
     const res = await app.request("/api/servers", {
       headers: { Cookie: "session=bad.token.value" },
     });
@@ -135,7 +135,7 @@ describe("POST /api/auth/login", () => {
   it("returns 200 and sets httpOnly cookie on valid credentials", async () => {
     const db = createTestDb();
     await seedAdmin(db, "admin@example.com", "correct-pass");
-    const app = createApp(db);
+    const app = createApp(db, "test-secret");
 
     const res = await app.request("/api/auth/login", {
       method: "POST",
@@ -155,7 +155,7 @@ describe("POST /api/auth/login", () => {
   it("returns 401 on wrong password", async () => {
     const db = createTestDb();
     await seedAdmin(db, "admin@example.com", "correct-pass");
-    const app = createApp(db);
+    const app = createApp(db, "test-secret");
 
     const res = await app.request("/api/auth/login", {
       method: "POST",
@@ -168,7 +168,7 @@ describe("POST /api/auth/login", () => {
 
   it("returns 401 on unknown email", async () => {
     const db = createTestDb();
-    const app = createApp(db);
+    const app = createApp(db, "test-secret");
 
     const res = await app.request("/api/auth/login", {
       method: "POST",
@@ -181,7 +181,7 @@ describe("POST /api/auth/login", () => {
 
   it("returns 400 when body is missing email or password", async () => {
     const db = createTestDb();
-    const app = createApp(db);
+    const app = createApp(db, "test-secret");
 
     const res = await app.request("/api/auth/login", {
       method: "POST",
@@ -197,7 +197,7 @@ describe("POST /api/auth/logout", () => {
   it("clears the session cookie", async () => {
     const db = createTestDb();
     await seedAdmin(db, "admin@example.com", "pass");
-    const app = createApp(db);
+    const app = createApp(db, "test-secret");
     const cookie = await loginCookie(app, "admin@example.com", "pass");
 
     const res = await app.request("/api/auth/logout", {

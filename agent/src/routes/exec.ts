@@ -15,8 +15,9 @@ interface CommandSpec {
 const commandAllowlist: Record<string, CommandSpec> = {
   "site.create": {
     sub: ["site", "create"],
-    paramOrder: ["domain", "php_version", "tier", "tls", "email", "git_repo", "git_branch"],
+    paramOrder: ["name", "domain", "php_version", "tier", "tls", "email", "git_repo", "git_branch"],
     params: {
+      name:        { required: false, flag: "--name" },
       domain:      { required: true,  flag: "--domain" },
       php_version: { required: true,  flag: "--php" },
       tier:        { required: true,  flag: "--tier" },
@@ -76,10 +77,13 @@ function buildCliArgs(spec: CommandSpec, params: Record<string, string>): string
 }
 
 export async function execHandler(c: Context) {
-  let body: ExecRequest;
+  let body: ExecRequest | null;
   try {
     body = await c.req.json<ExecRequest>();
   } catch {
+    return c.json({ error: "Invalid JSON body" }, 400);
+  }
+  if (!body || typeof body !== "object") {
     return c.json({ error: "Invalid JSON body" }, 400);
   }
 
@@ -100,6 +104,12 @@ export async function execHandler(c: Context) {
     if (ps.required && !params[name]) {
       return c.json({ error: `Missing required param: ${name}` }, 422);
     }
+  }
+
+  // site.create: the litesoup CLI now requires --name (decoupled from --domain).
+  // Default name to the domain to preserve the pre-#74 directory layout.
+  if (command === "site.create" && !params.name) {
+    params.name = params.domain;
   }
 
   let argv: string[];

@@ -10,7 +10,7 @@ afterEach(() => {
 async function appWithServer() {
   const db = createTestDb();
   await seedAdmin(db, "admin@test.com", "pass");
-  const app = createApp(db);
+  const app = createApp(db, "test-secret");
   const cookie = await loginCookie(app, "admin@test.com", "pass");
 
   const createRes = await app.request("/api/servers", {

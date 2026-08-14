@@ -9,7 +9,10 @@ import { execRoutes } from "./routes/exec";
 import { activityRoutes } from "./routes/activity";
 import { tokenPublicRoutes, tokenProtectedRoutes } from "./routes/tokens";
 
-export function createApp(db: Database, jwtSecret = "dev-secret") {
+export function createApp(db: Database, jwtSecret: string) {
+  if (!jwtSecret) {
+    throw new Error("createApp: jwtSecret is required — refusing to boot with an empty/insecure secret");
+  }
   const app = new Hono();
 
   app.get("/health", (c) => c.json({ status: "ok" }));

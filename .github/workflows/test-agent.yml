@@ -3,9 +3,9 @@ name: test-agent
 on:
   push:
     branches: [main]
-    paths: ["agent/**"]
+    paths: ["agent/**", "dashboard/**", "web/**", "mcp/**"]
   pull_request:
-    paths: ["agent/**"]
+    paths: ["agent/**", "dashboard/**", "web/**", "mcp/**"]
 
 permissions:
   contents: read
@@ -27,3 +27,23 @@ jobs:
       - name: Build Go binary (verify it compiles)
         working-directory: agent
         run: GOOS=linux GOARCH=amd64 go build -o /tmp/litesoup-agent-linux-amd64 ./cmd/litesoup-agent/
+
+  test-dashboard:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: latest
+
+      - name: Install dependencies
+        working-directory: dashboard
+        run: bun install --frozen-lockfile
+
+      - name: Typecheck (tsc --noEmit)
+        working-directory: dashboard
+        run: bun run typecheck
+
+      - name: Run tests
+        working-directory: dashboard
+        run: bun test

@@ -201,7 +201,9 @@ export function execRoutes(db: Database) {
     const site = getSite(server.id, c.req.param("siteId"));
     if (!site) return c.json({ error: "not found" }, 404);
 
-    const body = await c.req.json<{ php_version?: string }>().catch(() => ({}));
+    const body = (await c.req
+      .json<{ php_version?: string }>()
+      .catch(() => ({}))) as { php_version?: string };
     if (!body.php_version)
       return c.json({ error: "php_version required" }, 400);
 
@@ -224,7 +226,9 @@ export function execRoutes(db: Database) {
     const site = getSite(server.id, c.req.param("siteId"));
     if (!site) return c.json({ error: "not found" }, 404);
 
-    const body = await c.req.json<{ tier?: string }>().catch(() => ({}));
+    const body = (await c.req
+      .json<{ tier?: string }>()
+      .catch(() => ({}))) as { tier?: string };
     if (!body.tier) return c.json({ error: "tier required" }, 400);
 
     const actor = getActor(c);
@@ -246,7 +250,9 @@ export function execRoutes(db: Database) {
     const site = getSite(server.id, c.req.param("siteId"));
     if (!site) return c.json({ error: "not found" }, 404);
 
-    const body = await c.req.json<{ tls_mode?: string; tls_email?: string }>().catch(() => ({}));
+    const body = (await c.req
+      .json<{ tls_mode?: string; tls_email?: string }>()
+      .catch(() => ({}))) as { tls_mode?: string; tls_email?: string };
     if (!body.tls_mode) return c.json({ error: "tls_mode required" }, 400);
 
     const actor = getActor(c);

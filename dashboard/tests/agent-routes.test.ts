@@ -47,7 +47,7 @@ describe("GET /api/servers/:id/metrics", () => {
           { headers: { "Content-Type": "application/json" } },
         ),
       ),
-    );
+    ) as unknown as typeof fetch;
 
     const res = await app.request(`/api/servers/${serverId}/metrics`, {
       headers: { Cookie: cookie },
@@ -69,7 +69,8 @@ describe("GET /api/servers/:id/metrics", () => {
   it("returns 502 and marks server offline when agent unreachable", async () => {
     const { app, db, cookie, serverId } = await appWithServer();
 
-    globalThis.fetch = mock(() => Promise.reject(new Error("ECONNREFUSED")));
+    globalThis.fetch = mock(() =>
+      Promise.reject(new Error("ECONNREFUSED"))) as unknown as typeof fetch;
 
     const res = await app.request(`/api/servers/${serverId}/metrics`, {
       headers: { Cookie: cookie },
@@ -117,7 +118,7 @@ describe("GET /api/servers/:id/sync", () => {
           headers: { "Content-Type": "application/json" },
         }),
       ),
-    );
+    ) as unknown as typeof fetch;
 
     const res = await app.request(`/api/servers/${serverId}/sync`, {
       headers: { Cookie: cookie },

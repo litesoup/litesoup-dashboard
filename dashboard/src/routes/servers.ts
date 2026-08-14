@@ -14,7 +14,9 @@ export function serverRoutes(db: Database) {
   });
 
   app.post("/", async (c) => {
-    const body = await c.req.json<Partial<Server>>().catch(() => ({}));
+    const body = (await c.req
+      .json<Partial<Server>>()
+      .catch(() => ({}))) as Partial<Server>;
     if (!body.name || !body.hostname || !body.ssh_key_path) {
       return c.json(
         { error: "name, hostname, ssh_key_path are required" },

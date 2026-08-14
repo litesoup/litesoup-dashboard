@@ -33,6 +33,7 @@ const ALLOWLIST: Record<string, CommandSpec> = {
   "site.create": {
     description: "Create a new WordPress site on the litesoup host.",
     params: {
+      name: { required: false, flag: "--name", type: "string", description: "App slug (stable directory name). Defaults to domain." },
       domain: { required: true, flag: "--domain", type: "string", description: "Domain name, e.g. example.com" },
       php_version: { required: true, flag: "--php", type: "string", enum: ["8.0", "8.1", "8.2", "8.3", "8.4", "8.5"], description: "PHP version" },
       tier: { required: true, flag: "--tier", type: "string", enum: ["small", "medium", "large"], description: "FPM pool tier" },
@@ -106,6 +107,8 @@ function validateParams(command: string, params: Record<string, unknown>): strin
     if (p.required && (val === undefined || val === "")) return `missing required param: ${name}`;
     if (val !== undefined && val !== "") {
       if (p.enum && !p.enum.includes(String(val))) return `invalid param ${name}: ${JSON.stringify(val)}`;
+      if (p.type === "integer" && !Number.isInteger(Number(val))) return `invalid param ${name}: expected integer, got ${JSON.stringify(val)}`;
+      if (p.type === "boolean" && typeof val !== "boolean" && val !== "true" && val !== "false") return `invalid param ${name}: expected boolean, got ${JSON.stringify(val)}`;
     }
   }
   return null;
@@ -113,6 +116,11 @@ function validateParams(command: string, params: Record<string, unknown>): strin
 
 /** POST {command, params} to the agent /exec and collect the NDJSON stream. */
 async function execCommand(command: string, params: Record<string, unknown>) {
+  // site.create: the litesoup CLI now requires --name (decoupled from --domain).
+  // Default name to the domain to preserve the legacy directory layout.
+  if (command === "site.create" && (params.name === undefined || params.name === "")) {
+    params.name = params.domain;
+  }
   const url = `${AGENT_URL}/exec`;
   const res = await fetch(url, {
     method: "POST",
@@ -121,6 +129,8 @@ async function execCommand(command: string, params: Record<string, unknown>) {
       ...(AGENT_TOKEN ? { Authorization: `Bearer ${AGENT_TOKEN}` } : {}),
     },
     body: JSON.stringify({ command, params }),
+    // Guard against a hung agent blocking the MCP tool call indefinitely.
+    signal: AbortSignal.timeout(10 * 60 * 1000),
   });
 
   if (!res.ok || !res.body) {

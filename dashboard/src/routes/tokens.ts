@@ -74,19 +74,20 @@ echo "Done. Refresh your dashboard to see the server."
 
   // POST /api/register — called by the bash script
   app.post("/register", async (c) => {
-    const body = await c.req
+    const body = (await c.req
       .json<{ token?: string; name?: string; hostname?: string }>()
-      .catch(() => ({}));
+      .catch(() => ({}))) as { token?: string; name?: string; hostname?: string };
     if (!body.token || !body.name || !body.hostname) {
       return c.json({ error: "token, name, hostname are required" }, 400);
     }
+    const { token, name, hostname } = body;
 
     const row = db
       .query<
         RegistrationToken,
         [string]
       >("SELECT * FROM registration_tokens WHERE token = ?")
-      .get(body.token);
+      .get(token);
 
     if (!row) return c.json({ error: "invalid token" }, 400);
     if (row.expires_at < Date.now())
@@ -101,7 +102,7 @@ echo "Done. Refresh your dashboard to see the server."
       db.run(
         `INSERT INTO servers (id, name, hostname, ssh_user, ssh_port, ssh_key_path, agent_direct_url, status, added_at)
          VALUES (?, ?, ?, 'root', 22, '', null, 'unknown', ?)`,
-        [serverId, body.name, body.hostname, now],
+        [serverId, name, hostname, now],
       );
       db.run(
         "UPDATE registration_tokens SET used_at = ?, server_id = ? WHERE id = ?",

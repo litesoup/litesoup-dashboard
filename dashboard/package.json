@@ -6,6 +6,7 @@
     "dev": "bun run src/index.ts",
     "test": "bun test",
     "test:watch": "bun test --watch",
+    "typecheck": "tsc --noEmit",
     "setup-admin": "bun run src/cli.ts setup-admin"
   },
   "dependencies": {
@@ -15,6 +16,8 @@
   },
   "devDependencies": {
     "@types/bcryptjs": "^2.4.6",
-    "@types/bun": "^1.2.0"
+    "@types/bun": "^1.2.0",
+    "bun-types": "^1.2.0",
+    "typescript": "^5.7.0"
   }
 }

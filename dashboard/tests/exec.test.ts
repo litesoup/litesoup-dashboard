@@ -38,7 +38,7 @@ function mockAgentNdjson(lines: string[]) {
         headers: { "Content-Type": "application/x-ndjson" },
       }),
     ),
-  );
+  ) as unknown as typeof fetch;
 }
 
 describe("POST /api/servers/:id/sites (create site)", () => {

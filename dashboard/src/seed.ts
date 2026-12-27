@@ -81,19 +81,6 @@ for (const s of servers) {
   );
 }
 
-// Seed server tags
-const seedTags: Record<string, string[]> = {
-  "web-1": ["production", "wordpress", "woocommerce"],
-  "web-2": ["staging", "php8"],
-  "client-vps": ["client", "mongodb"],
-};
-for (const s of servers) {
-  const tags = seedTags[s.name] ?? [];
-  for (const tag of tags) {
-    db.run("INSERT OR IGNORE INTO server_tags (server_id, tag) VALUES (?, ?)", [s.id, tag]);
-  }
-}
-
 const [web1, web2] = servers;
 
 // Sites on web-1
@@ -155,8 +142,8 @@ for (const site of sites) {
     `INSERT OR REPLACE INTO sites
      (id, server_id, domain, site_user, php_version, tier, tls_mode, synced_at,
       wp_version, plugins_need_update, themes_need_update, wp_scanned_at,
-      git_repo, git_branch, framework)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'wordpress')`,
+      git_repo, git_branch)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
     [
       id,
       web1.id,
@@ -180,8 +167,8 @@ for (const site of sites) {
 const web2SiteId = ulid();
 db.run(
   `INSERT OR REPLACE INTO sites
-   (id, server_id, domain, site_user, php_version, tier, tls_mode, synced_at, framework)
-   VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'wordpress')`,
+   (id, server_id, domain, site_user, php_version, tier, tls_mode, synced_at)
+   VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
   [
     web2SiteId,
     web2.id,
@@ -338,42 +325,7 @@ for (const log of logs) {
   );
 }
 
-// Seed pool tiers
-const tiers = [
-  { name: "small",  pm: "ondemand", max_children: 5,  start_servers: null, min_spare_servers: null, max_spare_servers: null, max_requests: 500,  process_idle_timeout: 30 },
-  { name: "medium", pm: "dynamic",  max_children: 20, start_servers: 4,   min_spare_servers: 2,   max_spare_servers: 8,    max_requests: 1000, process_idle_timeout: null },
-  { name: "large",  pm: "dynamic",  max_children: 50, start_servers: 10,  min_spare_servers: 5,   max_spare_servers: 20,   max_requests: 2000, process_idle_timeout: null },
-];
-for (const t of tiers) {
-  db.run(
-    `INSERT OR IGNORE INTO pool_tiers (name, pm, max_children, start_servers, min_spare_servers, max_spare_servers, max_requests, process_idle_timeout)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
-    [t.name, t.pm, t.max_children, t.start_servers, t.min_spare_servers, t.max_spare_servers, t.max_requests, t.process_idle_timeout],
-  );
-}
-
-// Seed default settings
-const defaults: Record<string, string> = {
-  brand_name: "litesoup",
-  logo_url: "",
-};
-for (const [k, v] of Object.entries(defaults)) {
-  db.run("INSERT OR IGNORE INTO settings (key, value) VALUES (?, ?)", [k, v]);
-}
-
-// Seed SSH keys
-const [web1Id, web2Id, cvpsId] = servers.map(s => s.id);
-const sshKeys = [
-  { name: "admin-laptop", public_key: "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIEXAMPLEkey1 admin@laptop", fingerprint: "SHA256:abcdef123456", private_key: "", server_id: web1Id, created_at: now - 10 * day },
-  { name: "ci-cd-deploy", public_key: "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIEXAMPLEkey2 ci@deploy", fingerprint: "SHA256:789012345678", private_key: "", server_id: null, created_at: now - 5 * day },
-  { name: "dev-backup", public_key: "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIEXAMPLEkey3 backup@dev", fingerprint: "SHA256:345678901234", private_key: "", server_id: web2Id, created_at: now - 2 * day },
-];
-for (const k of sshKeys) {
-  db.run("INSERT OR REPLACE INTO ssh_keys (id, name, public_key, fingerprint, private_key, server_id, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)",
-    [ulid(), k.name, k.public_key, k.fingerprint, k.private_key, k.server_id, k.created_at]);
-}
-
 console.log(
-  `Seeded: ${servers.length} servers, ${sites.length + 1} sites, ${logs.length} activity logs, ${tiers.length} pool tiers, ${sshKeys.length} ssh keys`,
+  `Seeded: ${servers.length} servers, ${sites.length + 1} sites, ${logs.length} activity logs`,
 );
 console.log(`Admin login: ${adminEmail} (password from SEED_ADMIN_PASSWORD or printed above)`);

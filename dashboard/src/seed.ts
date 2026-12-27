@@ -362,11 +362,11 @@ for (const [k, v] of Object.entries(defaults)) {
 }
 
 // Seed SSH keys
-const [sg9Id, sg10Id, cvpsId] = servers.map(s => s.id);
+const [web1Id, web2Id, cvpsId] = servers.map(s => s.id);
 const sshKeys = [
-  { name: "admin-laptop", public_key: "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIEXAMPLEkey1 admin@laptop", fingerprint: "SHA256:abcdef123456", private_key: "", server_id: sg9Id, created_at: now - 10 * day },
+  { name: "admin-laptop", public_key: "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIEXAMPLEkey1 admin@laptop", fingerprint: "SHA256:abcdef123456", private_key: "", server_id: web1Id, created_at: now - 10 * day },
   { name: "ci-cd-deploy", public_key: "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIEXAMPLEkey2 ci@deploy", fingerprint: "SHA256:789012345678", private_key: "", server_id: null, created_at: now - 5 * day },
-  { name: "dev-backup", public_key: "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIEXAMPLEkey3 backup@dev", fingerprint: "SHA256:345678901234", private_key: "", server_id: sg10Id, created_at: now - 2 * day },
+  { name: "dev-backup", public_key: "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIEXAMPLEkey3 backup@dev", fingerprint: "SHA256:345678901234", private_key: "", server_id: web2Id, created_at: now - 2 * day },
 ];
 for (const k of sshKeys) {
   db.run("INSERT OR REPLACE INTO ssh_keys (id, name, public_key, fingerprint, private_key, server_id, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)",

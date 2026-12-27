@@ -14,8 +14,8 @@ const columns: ColumnDef<Row>[] = [
 
 describe("DataTable", () => {
   it("renders rows", () => {
-    render(<DataTable columns={columns} data={[{ id: "1", name: "sg9" }]} />);
-    expect(screen.getByText("sg9")).toBeInTheDocument();
+    render(<DataTable columns={columns} data={[{ id: "1", name: "web-1" }]} />);
+    expect(screen.getByText("web-1")).toBeInTheDocument();
   });
 
   it("renders empty message when no data", () => {

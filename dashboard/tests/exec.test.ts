@@ -17,8 +17,8 @@ async function appWithServer() {
     method: "POST",
     headers: { Cookie: cookie, "Content-Type": "application/json" },
     body: JSON.stringify({
-      name: "sg9",
-      hostname: "sg9.codetot.org",
+      name: "web-1",
+      hostname: "web1.example.com",
       ssh_user: "root",
       ssh_port: 22,
       ssh_key_path: "/root/.ssh/id_ed25519",

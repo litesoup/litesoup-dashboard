@@ -32,8 +32,8 @@ describe("POST /api/servers", () => {
   it("creates a server and returns it with generated id", async () => {
     const { app, cookie } = await authedApp();
     const payload = {
-      name: "sg9",
-      hostname: "sg9.codetot.org",
+      name: "web-1",
+      hostname: "web1.example.com",
       ssh_user: "root",
       ssh_port: 22,
       ssh_key_path: "/root/.ssh/id_ed25519",
@@ -49,7 +49,7 @@ describe("POST /api/servers", () => {
     expect(res.status).toBe(201);
     const body = await res.json();
     expect(body.id).toBeTruthy();
-    expect(body.name).toBe("sg9");
+    expect(body.name).toBe("web-1");
     expect(body.agent_direct_url).toBe("http://127.0.0.1:7777");
     expect(body.status).toBe("unknown");
   });
@@ -59,7 +59,7 @@ describe("POST /api/servers", () => {
     const res = await app.request("/api/servers", {
       method: "POST",
       headers: { Cookie: cookie, "Content-Type": "application/json" },
-      body: JSON.stringify({ name: "sg9" }),
+      body: JSON.stringify({ name: "web-1" }),
     });
     expect(res.status).toBe(400);
   });
@@ -70,7 +70,7 @@ describe("POST /api/servers", () => {
       method: "POST",
       headers: { Cookie: cookie, "Content-Type": "application/json" },
       body: JSON.stringify({
-        hostname: "sg9.codetot.org",
+        hostname: "web1.example.com",
         ssh_key_path: "/root/.ssh/id_ed25519",
       }),
     });
@@ -82,7 +82,7 @@ describe("POST /api/servers", () => {
     const res = await app.request("/api/servers", {
       method: "POST",
       headers: { Cookie: cookie, "Content-Type": "application/json" },
-      body: JSON.stringify({ name: "sg9", hostname: "sg9.codetot.org" }),
+      body: JSON.stringify({ name: "web-1", hostname: "web1.example.com" }),
     });
     expect(res.status).toBe(400);
   });
@@ -104,8 +104,8 @@ describe("GET /api/servers/:id", () => {
       method: "POST",
       headers: { Cookie: cookie, "Content-Type": "application/json" },
       body: JSON.stringify({
-        name: "sg9",
-        hostname: "sg9.codetot.org",
+        name: "web-1",
+        hostname: "web1.example.com",
         ssh_user: "root",
         ssh_port: 22,
         ssh_key_path: "/root/.ssh/id_ed25519",
@@ -120,7 +120,7 @@ describe("GET /api/servers/:id", () => {
     expect(res.status).toBe(200);
     const body = await res.json();
     expect(body.id).toBe(id);
-    expect(body.hostname).toBe("sg9.codetot.org");
+    expect(body.hostname).toBe("web1.example.com");
   });
 });
 

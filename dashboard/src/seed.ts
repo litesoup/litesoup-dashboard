@@ -29,8 +29,8 @@ const day = 86_400_000;
 const servers = [
   {
     id: ulid(),
-    name: "sg9",
-    hostname: "sg9.codetot.org",
+    name: "web-1",
+    hostname: "web1.example.com",
     ssh_user: "root",
     ssh_port: 22,
     ssh_key_path: "/root/.ssh/id_ed25519",
@@ -40,8 +40,8 @@ const servers = [
   },
   {
     id: ulid(),
-    name: "sg10",
-    hostname: "sg10.codetot.org",
+    name: "web-2",
+    hostname: "web2.example.com",
     ssh_user: "root",
     ssh_port: 22,
     ssh_key_path: "/root/.ssh/id_ed25519",
@@ -52,7 +52,7 @@ const servers = [
   {
     id: ulid(),
     name: "client-vps",
-    hostname: "185.220.101.42",
+    hostname: "203.0.113.42",
     ssh_user: "deploy",
     ssh_port: 2222,
     ssh_key_path: "/root/.ssh/id_ed25519",
@@ -81,36 +81,23 @@ for (const s of servers) {
   );
 }
 
-// Seed server tags
-const seedTags: Record<string, string[]> = {
-  sg9: ["production", "wordpress", "woocommerce"],
-  sg10: ["staging", "php8"],
-  "client-vps": ["client", "mongodb"],
-};
-for (const s of servers) {
-  const tags = seedTags[s.name] ?? [];
-  for (const tag of tags) {
-    db.run("INSERT OR IGNORE INTO server_tags (server_id, tag) VALUES (?, ?)", [s.id, tag]);
-  }
-}
+const [web1, web2] = servers;
 
-const [sg9, sg10] = servers;
-
-// Sites on sg9
+// Sites on web-1
 const sites = [
   {
-    domain: "codetot.com",
+    domain: "example.com",
     php_version: "8.3",
     tier: "large",
     tls_mode: "letsencrypt",
     wp_version: "6.7.1",
     plugins_need_update: 2,
     themes_need_update: 0,
-    git_repo: "https://github.com/codetot/codetot.com",
+    git_repo: "https://github.com/example/example.com",
     git_branch: "main",
   },
   {
-    domain: "portal.codetot.org",
+    domain: "portal.example.com",
     php_version: "8.3",
     tier: "small",
     tls_mode: "letsencrypt",
@@ -119,7 +106,7 @@ const sites = [
     themes_need_update: 1,
   },
   {
-    domain: "client1.io",
+    domain: "client1.example.com",
     php_version: "8.2",
     tier: "medium",
     tls_mode: "self-signed",
@@ -128,7 +115,7 @@ const sites = [
     themes_need_update: 2,
   },
   {
-    domain: "staging.client1.io",
+    domain: "staging.client1.example.com",
     php_version: "8.4",
     tier: "small",
     tls_mode: "none",
@@ -137,7 +124,7 @@ const sites = [
     themes_need_update: 0,
   },
   {
-    domain: "demo.codetot.com",
+    domain: "demo.example.com",
     php_version: "8.3",
     tier: "small",
     tls_mode: "letsencrypt",
@@ -155,11 +142,11 @@ for (const site of sites) {
     `INSERT OR REPLACE INTO sites
      (id, server_id, domain, site_user, php_version, tier, tls_mode, synced_at,
       wp_version, plugins_need_update, themes_need_update, wp_scanned_at,
-      git_repo, git_branch, framework)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'wordpress')`,
+      git_repo, git_branch)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
     [
       id,
-      sg9.id,
+      web1.id,
       site.domain,
       "www-data",
       site.php_version,
@@ -176,15 +163,15 @@ for (const site of sites) {
   );
 }
 
-// One site on sg10
-const sg10SiteId = ulid();
+// One site on web-2
+const web2SiteId = ulid();
 db.run(
   `INSERT OR REPLACE INTO sites
-   (id, server_id, domain, site_user, php_version, tier, tls_mode, synced_at, framework)
-   VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'wordpress')`,
+   (id, server_id, domain, site_user, php_version, tier, tls_mode, synced_at)
+   VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
   [
-    sg10SiteId,
-    sg10.id,
+    web2SiteId,
+    web2.id,
     "legacy.example.com",
     "www-data",
     "8.2",
@@ -196,9 +183,9 @@ db.run(
 
 // Activity logs
 const logs = [
-  // sg9 activity
+  // web-1 activity
   {
-    server_id: sg9.id,
+    server_id: web1.id,
     site_id: siteIds[0],
     action: "site:create",
     status: "success",
@@ -208,7 +195,7 @@ const logs = [
       "Installing Apache vhost...\nConfiguring PHP-FPM pool...\nSetting up SSL...\nDone.",
   },
   {
-    server_id: sg9.id,
+    server_id: web1.id,
     site_id: siteIds[0],
     action: "site:set-php",
     status: "success",
@@ -217,7 +204,7 @@ const logs = [
     output: "Switching PHP-FPM from 8.2 to 8.3...\nRestarting pool...\nDone.",
   },
   {
-    server_id: sg9.id,
+    server_id: web1.id,
     site_id: siteIds[1],
     action: "site:create",
     status: "success",
@@ -227,17 +214,17 @@ const logs = [
       "Installing Apache vhost...\nIssuing Let's Encrypt certificate...\nDone.",
   },
   {
-    server_id: sg9.id,
+    server_id: web1.id,
     site_id: siteIds[2],
     action: "site:set-tls",
     status: "success",
     started_at: now - 10 * day,
     duration: 22_000,
     output:
-      "Issuing self-signed cert for client1.io...\nReloading Apache...\nDone.",
+      "Issuing self-signed cert for client1.example.com...\nReloading Apache...\nDone.",
   },
   {
-    server_id: sg9.id,
+    server_id: web1.id,
     site_id: siteIds[3],
     action: "site:delete",
     status: "success",
@@ -247,27 +234,27 @@ const logs = [
       "Removing vhost...\nRemoving PHP pool...\nRemoving webroot...\nDone.",
   },
   {
-    server_id: sg9.id,
+    server_id: web1.id,
     site_id: siteIds[3],
     action: "site:create",
     status: "failed",
     started_at: now - 5 * day,
     duration: 5_000,
     output:
-      "Installing Apache vhost...\nError: domain staging.client1.io already in DNS zone.\nAborting.",
+      "Installing Apache vhost...\nError: domain staging.client1.example.com already in DNS zone.\nAborting.",
   },
   {
-    server_id: sg9.id,
+    server_id: web1.id,
     site_id: null,
     action: "server:sync",
     status: "success",
     started_at: now - 3 * day,
     duration: 15_000,
     output:
-      "Connecting to sg9.codetot.org...\nDiscovered 4 sites.\nSynced activity log.\nDone.",
+      "Connecting to web1.example.com...\nDiscovered 4 sites.\nSynced activity log.\nDone.",
   },
   {
-    server_id: sg9.id,
+    server_id: web1.id,
     site_id: siteIds[4],
     action: "site:set-tier",
     status: "success",
@@ -276,7 +263,7 @@ const logs = [
     output: "Updating PHP-FPM pool tier to small...\nRestarting pool...\nDone.",
   },
   {
-    server_id: sg9.id,
+    server_id: web1.id,
     site_id: siteIds[0],
     action: "site:set-php",
     status: "running",
@@ -285,7 +272,7 @@ const logs = [
     output: "Switching PHP-FPM from 8.3 to 8.4...",
   },
   {
-    server_id: sg9.id,
+    server_id: web1.id,
     site_id: siteIds[1],
     action: "server:sync",
     status: "pending",
@@ -293,10 +280,10 @@ const logs = [
     duration: null,
     output: null,
   },
-  // sg10 activity
+  // web-2 activity
   {
-    server_id: sg10.id,
-    site_id: sg10SiteId,
+    server_id: web2.id,
+    site_id: web2SiteId,
     action: "site:create",
     status: "success",
     started_at: now - 13 * day,
@@ -304,14 +291,14 @@ const logs = [
     output: "Installing Apache vhost...\nDone.",
   },
   {
-    server_id: sg10.id,
+    server_id: web2.id,
     site_id: null,
     action: "server:sync",
     status: "failed",
     started_at: now - 6 * day,
     duration: 3_000,
     output:
-      "Connecting to sg10.codetot.org...\nSSH timeout after 30s.\nFailed.",
+      "Connecting to web2.example.com...\nSSH timeout after 30s.\nFailed.",
   },
 ];
 
@@ -338,42 +325,7 @@ for (const log of logs) {
   );
 }
 
-// Seed pool tiers
-const tiers = [
-  { name: "small",  pm: "ondemand", max_children: 5,  start_servers: null, min_spare_servers: null, max_spare_servers: null, max_requests: 500,  process_idle_timeout: 30 },
-  { name: "medium", pm: "dynamic",  max_children: 20, start_servers: 4,   min_spare_servers: 2,   max_spare_servers: 8,    max_requests: 1000, process_idle_timeout: null },
-  { name: "large",  pm: "dynamic",  max_children: 50, start_servers: 10,  min_spare_servers: 5,   max_spare_servers: 20,   max_requests: 2000, process_idle_timeout: null },
-];
-for (const t of tiers) {
-  db.run(
-    `INSERT OR IGNORE INTO pool_tiers (name, pm, max_children, start_servers, min_spare_servers, max_spare_servers, max_requests, process_idle_timeout)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
-    [t.name, t.pm, t.max_children, t.start_servers, t.min_spare_servers, t.max_spare_servers, t.max_requests, t.process_idle_timeout],
-  );
-}
-
-// Seed default settings
-const defaults: Record<string, string> = {
-  brand_name: "litesoup",
-  logo_url: "",
-};
-for (const [k, v] of Object.entries(defaults)) {
-  db.run("INSERT OR IGNORE INTO settings (key, value) VALUES (?, ?)", [k, v]);
-}
-
-// Seed SSH keys
-const [sg9Id, sg10Id, cvpsId] = servers.map(s => s.id);
-const sshKeys = [
-  { name: "admin-laptop", public_key: "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIEXAMPLEkey1 admin@laptop", fingerprint: "SHA256:abcdef123456", private_key: "", server_id: sg9Id, created_at: now - 10 * day },
-  { name: "ci-cd-deploy", public_key: "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIEXAMPLEkey2 ci@deploy", fingerprint: "SHA256:789012345678", private_key: "", server_id: null, created_at: now - 5 * day },
-  { name: "dev-backup", public_key: "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIEXAMPLEkey3 backup@dev", fingerprint: "SHA256:345678901234", private_key: "", server_id: sg10Id, created_at: now - 2 * day },
-];
-for (const k of sshKeys) {
-  db.run("INSERT OR REPLACE INTO ssh_keys (id, name, public_key, fingerprint, private_key, server_id, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)",
-    [ulid(), k.name, k.public_key, k.fingerprint, k.private_key, k.server_id, k.created_at]);
-}
-
 console.log(
-  `Seeded: ${servers.length} servers, ${sites.length + 1} sites, ${logs.length} activity logs, ${tiers.length} pool tiers, ${sshKeys.length} ssh keys`,
+  `Seeded: ${servers.length} servers, ${sites.length + 1} sites, ${logs.length} activity logs`,
 );
 console.log(`Admin login: ${adminEmail} (password from SEED_ADMIN_PASSWORD or printed above)`);

@@ -74,11 +74,11 @@ export default function ServerNew() {
 
             {(
               [
-                { key: "name", label: "Display name", placeholder: "sg9" },
+                { key: "name", label: "Display name", placeholder: "web-1" },
                 {
                   key: "hostname",
                   label: "Hostname",
-                  placeholder: "sg9.example.org",
+                  placeholder: "web1.example.com",
                 },
                 { key: "ssh_user", label: "SSH user", placeholder: "root" },
                 { key: "ssh_port", label: "SSH port", placeholder: "22" },

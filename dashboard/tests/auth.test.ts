@@ -66,7 +66,7 @@ describe("migrate()", () => {
     db.run(
       `INSERT INTO servers (id, name, hostname, ssh_user, ssh_port, ssh_key_path, agent_direct_url, status, added_at)
        VALUES (?, ?, ?, 'root', 22, '/root/.ssh/id_ed25519', null, 'unknown', ?)`,
-      ["server-2", "public", "sg9.codetot.org", 2],
+      ["server-2", "public", "web1.example.com", 2],
     );
 
     migrate(db);
@@ -78,7 +78,7 @@ describe("migrate()", () => {
       .all()
       .map((row) => row.hostname);
 
-    expect(hostnames).toEqual(["sg9.codetot.org"]);
+    expect(hostnames).toEqual(["web1.example.com"]);
   });
 });
 

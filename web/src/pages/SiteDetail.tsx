@@ -15,10 +15,10 @@ import {
 import { ConfirmModal } from "@/components/ConfirmModal";
 import { OutputDrawer } from "@/components/OutputDrawer";
 import { useExecStream } from "@/lib/useExecStream";
+import { phpOptions } from "@/lib/php";
 import { formatTs } from "@/lib/utils";
 import { ArrowLeft, Trash2 } from "lucide-react";
 
-const PHP_VERSIONS = ["8.2", "8.3", "8.4"];
 const TIERS = ["small", "medium", "large"];
 const TLS_MODES = ["none", "self-signed", "letsencrypt"];
 
@@ -105,7 +105,7 @@ export default function SiteDetail() {
             {
               key: "php_version" as const,
               label: "PHP version",
-              options: PHP_VERSIONS,
+              options: phpOptions(s.php_version),
               action: "set-php",
               bodyKey: "php_version",
             },

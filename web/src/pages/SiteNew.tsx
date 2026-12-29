@@ -13,9 +13,9 @@ import {
 } from "@/components/ui/select";
 import { OutputDrawer } from "@/components/OutputDrawer";
 import { useExecStream } from "@/lib/useExecStream";
+import { DEFAULT_PHP_VERSION, PHP_VERSIONS } from "@/lib/php";
 import { ArrowLeft } from "lucide-react";
 
-const PHP_VERSIONS = ["8.2", "8.3", "8.4"];
 const TIERS = ["small", "medium", "large"];
 const TLS_MODES = ["none", "self-signed", "letsencrypt"];
 
@@ -26,7 +26,7 @@ export default function SiteNew() {
   const [form, setForm] = useState({
     name: "",
     domain: "",
-    php_version: "8.2",
+    php_version: DEFAULT_PHP_VERSION,
     tier: "small",
     tls_mode: "none",
     tls_email: "",

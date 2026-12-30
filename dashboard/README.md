@@ -44,3 +44,7 @@ bun run setup-admin admin@yourdomain.com your-password
 | POST   | /api/servers/:id/sites/:siteId/set-tier | ✓    | Change pool tier (SSE)       |
 | POST   | /api/servers/:id/sites/:siteId/set-tls  | ✓    | Change TLS mode (SSE)        |
 | GET    | /api/activity                           | ✓    | Activity log (filterable)    |
+
+## License
+
+[Apache 2.0](../LICENSE)
